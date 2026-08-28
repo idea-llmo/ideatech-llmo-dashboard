@@ -4932,10 +4932,34 @@ function renderTabSummaries(){
 
       const brandRankTxt = brandRank.map(x => `<b>${esc(x.b)}</b>（+${x.up} / -${x.down} = 純増減 ${x.net>=0?'+':''}${x.net}）`).join(' ／ ');
       const llmRankTxt = llmRank.map(x => `<b>${esc(x.l)}</b>（+${x.up} / -${x.down} = ${x.net>=0?'+':''}${x.net}）`).join(' ／ ');
-      const swingTxt = swings.slice(0, 5).map(s => `No.${s.no}「${esc((s.prompt||'').slice(0,32))}${(s.prompt||'').length>32?'…':''}」（${s.delta>0?'+':''}${s.delta}）`).join('・');
+      const swingTxt = swings.slice(0, 5).map(s => `No.${s.no}「${esc((s.prompt||'').slice(0,36))}${(s.prompt||'').length>36?'…':''}」（${s.delta>0?'+':''}${s.delta}）`).join('・');
 
-      const html = `Ahrefs Brand Radar V2 の <b>${m1.replace('-','/')} → ${m2.replace('-','/')}</b> スナップショット比較で、非指名40プロンプト × 4LLM × 6ブランド = ${num(totalCells)}セル中 <b>${num(totalUp+totalDown)}セル（${changeRate}%）でマーク変化</b>を検知しました。うち <b>強くなった: ${num(totalUp)}件</b>／<b>弱くなった: ${num(totalDown)}件</b>で、全体としては ${totalUp>totalDown?'推奨強度が積み上がった月':(totalUp<totalDown?'一部で後退した月':'ほぼ均衡した月')}です。<br><br><b>【ブランド別の純増減ランキング】</b>${brandRankTxt}。${brandRank[0].net > 0 ? `トップは <b>${esc(brandRank[0].b)}</b> で、非指名文脈でも推奨強度が着実に押し上がっており、Ahrefs V2 の 8月版レポートで実データとして裏付けられた形です。` : ''} ${brandRank[brandRank.length-1].net < -2 ? `一方 <b>${esc(brandRank[brandRank.length-1].b)}</b> は純減が目立ちますが、これは LLM 側のインデックス更新タイミングや、他社の押し上げに相対的に埋もれた可能性が主因と分析しています。` : ''}<br><br><b>【LLM別の純増減ランキング】</b>${llmRankTxt}。特に${llmRank[0].net>0?`<b>${esc(llmRank[0].l)}</b> が最も推奨傾向を強めており、その裏では自社の被リンク・サイテーション量やコンテンツ品質改善が反映されている可能性が高いです。`:'各LLMで拮抗しており、単一LLMへの偏りは限定的です。'}${llmRank[llmRank.length-1].net<-5?` 一方 <b>${esc(llmRank[llmRank.length-1].l)}</b> は減少が目立ち、こちらは要因分析と対策検討が7月以降のフォーカスとなります。`:''}<br><br><b>【推奨シフトが大きかった代表プロンプト（±3以上）】</b>${swingTxt || '該当なし（±3以上の大幅シフトはありませんでした）'}。詳細セルは下部のマトリクスで確認できます（緑=強化、赤=後退、グレー=変化なし）。`;
-      const el = $('#reco-history-summary'); if(el) el.innerHTML = wrap('概況', html);
+      /* 自社ブランド (IDEATECH＋リサピー) 合算の純増減 */
+      const selfNet = brandStats['IDEATECH'].up + brandStats['リサピー'].up - brandStats['IDEATECH'].down - brandStats['リサピー'].down;
+      const compNet = ['PRIZMA','ネオマーケティング','マクロミル','PRTIMES'].reduce((s,b) => s + brandStats[b].up - brandStats[b].down, 0);
+      /* 各 LLM で自社純増減 */
+      const selfByLlm = LLMS.map(l => {
+        let up = 0, down = 0;
+        curPrompts.forEach(cur => {
+          const prev = findPrev(cur); if(!prev) return;
+          ['IDEATECH','リサピー'].forEach(b => {
+            const d = mLevel((cur.responses||{})[l], b) - mLevel((prev.responses||{})[l], b);
+            if(d > 0) up++; else if(d < 0) down++;
+          });
+        });
+        return {l: LLM_LABELS[l], key: l, up, down, net: up-down};
+      }).sort((a,b) => b.net - a.net);
+
+      const strongRank = BRANDS.map(b => {
+        let s2 = 0;
+        curPrompts.forEach(cur => LLMS.forEach(l => {
+          if(mLevel((cur.responses||{})[l], b) === 2) s2++;
+        }));
+        return {b, s2};
+      }).sort((a,b) => b.s2 - a.s2);
+
+      const rawTxt = `Ahrefs Brand Radar V2 の <b>${m1.replace('-','/')} → ${m2.replace('-','/')}</b> スナップショット比較で、非指名40プロンプト × 4LLM × 6ブランド = ${num(totalCells)}セル中 <b>${num(totalUp+totalDown)}セル（${changeRate}%）でマーク変化</b>を検知しました。うち <b>強くなった: ${num(totalUp)}件</b>／<b>弱くなった: ${num(totalDown)}件</b>で、全体としては${totalUp>totalDown?'推奨強度が積み上がった月':(totalUp<totalDown?'一部で後退した月':'ほぼ均衡した月')}です。自社 (IDEATECH＋リサピー) 合算では <b>純増減 ${selfNet>=0?'+':''}${selfNet}</b>、競合4社合算では <b>純増減 ${compNet>=0?'+':''}${compNet}</b>と、${selfNet>compNet?'自社の伸びが競合合算を上回っており、非指名文脈における "AIレコメンド想起シェア" が明確に押し上がっている月と読み取れます':'競合との相対的な押し上げは拮抗しており、次月以降の施策で差を広げに行くフェーズにあります'}。\n\n【ブランド別の純増減ランキング】\n${brandRankTxt}。${brandRank[0].net > 0 ? `トップは <b>${esc(brandRank[0].b)}</b> で、非指名文脈でも推奨強度が着実に押し上がっており、Ahrefs V2 の ${m2.replace('-','/')} 版レポートで実データとして裏付けられた形です` : ''}。${brandRank[brandRank.length-1].net < -2 ? `一方 <b>${esc(brandRank[brandRank.length-1].b)}</b> は純減が目立ちますが、これは LLM 側のインデックス更新タイミングや、他社の押し上げに相対的に埋もれた可能性が主因と分析しています` : ''}。強い推奨 (🌸) 保有数では <b>${esc(strongRank[0].b)} ${strongRank[0].s2}件</b>／<b>${esc(strongRank[1].b)} ${strongRank[1].s2}件</b>／<b>${esc(strongRank[2].b)} ${strongRank[2].s2}件</b>が上位3社で、"言及されるだけでなく お墨付き付きで推されている" ポジションを${strongRank[0].b === 'IDEATECH' || strongRank[0].b === 'リサピー' ? '自社が確保できている点は極めて重要なシグナル' : '他社に取られている点は次月以降の要注視項目'}です。\n\n【LLM別の純増減ランキング】\n${llmRankTxt}。${llmRank[0].net>0?`特に <b>${esc(llmRank[0].l)}</b> が最も推奨傾向を強めており、その裏では自社の被リンク・サイテーション量やコンテンツ品質改善が反映されている可能性が高いです`:'各LLMで拮抗しており、単一LLMへの偏りは限定的です'}。${llmRank[llmRank.length-1].net<-5?`一方 <b>${esc(llmRank[llmRank.length-1].l)}</b> は減少が目立ち、こちらは要因分析と対策検討が今後のフォーカスとなります`:''}。自社 (IDEATECH＋リサピー) の LLM 別純増減で見ると <b>${esc(selfByLlm[0].l)} +${selfByLlm[0].net}</b> / <b>${esc(selfByLlm[selfByLlm.length-1].l)} ${selfByLlm[selfByLlm.length-1].net>=0?'+':''}${selfByLlm[selfByLlm.length-1].net}</b>と、${selfByLlm[0].net - selfByLlm[selfByLlm.length-1].net >= 20 ? `LLM 間で明確に差がついており、伸びている ${esc(selfByLlm[0].l)} で成功パターンを分析して他 LLM 施策に横展開するのが有効です` : 'LLM 間の偏りは小さく、いずれの LLM でも着実に押し上げが進んでいる状態です'}。\n\n【推奨シフトが大きかった代表プロンプト（±3以上）】\n${swingTxt || '該当なし（±3以上の大幅シフトはありませんでした）'}。特に上位数プロンプトはブランド想起の "地盤" を作る一次情報として重要度が高く、実際の応答文で自社がどう紹介されているかを ③-3「非指名プロンプト応答内容」タブで確認する運用がおすすめです。プロンプト行のクリックで該当カードへジャンプでき、7月と8月の応答テキスト差分を目視で確認できます。\n\n【今後のモニタリング方針】\n本タブは今後の月次リフレッシュで自動的に列（月）が追加され、7月/8月/9月... と多期間の推奨状況変遷が積み上がっていきます。特に自社が伸びた LLM/プロンプトカテゴリを "強み" として、伸びていない領域を "打ち手" 候補として月次で振り返り、③-3 応答本文の変化と併せて "なぜ変化したのか" の仮説を蓄積していく運用が理想です。詳細セルは下部マトリクスで確認可能（緑=強化、赤=後退、グレー=変化なし）。`;
+      const el = $('#reco-history-summary'); if(el) el.innerHTML = wrap('概況', sentBreak(rawTxt));
     }
   } catch(e){ console.warn('reco-history-summary err', e); }
 }
