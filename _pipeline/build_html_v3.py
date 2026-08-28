@@ -270,6 +270,38 @@ input[type="text"].search:focus,select.search:focus{outline:none;border-color:va
 
 /* ===== Diff tab (week-over-week) ===== */
 .nav-btn-diff{background:linear-gradient(90deg,#fff7e0 0%,#fff 100%)}
+/* 推奨状況の変遷 */
+.reco-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;padding:6px 2px}
+.reco-legend .li{display:inline-flex;align-items:center;gap:6px}
+.reco-mark{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;font-size:12px;font-weight:700;border-radius:4px;border:1px solid var(--line-soft)}
+.reco-mark.r0{color:var(--warn);background:#fff8ef}
+.reco-mark.r1{color:var(--up);background:#f3faf6}
+.reco-mark.r2{background:#fff8d6;box-shadow:inset 0 0 0 2px #f9a825}
+.reco-chip{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;font-size:11px;font-weight:700;border-radius:10px}
+.reco-chip.up{background:#e8f5e9;color:#2e7d32}
+.reco-chip.down{background:#ffebee;color:#c62828}
+.reco-chip.flat{background:#eceff1;color:#607d8b}
+#tbl-reco-history{border-collapse:separate;border-spacing:0;font-size:11.5px;width:100%;min-width:1000px;table-layout:fixed}
+#tbl-reco-history th,#tbl-reco-history td{padding:6px 8px;border-bottom:1px solid var(--line-soft);vertical-align:middle;background:#fff}
+#tbl-reco-history thead th{position:sticky;top:0;background:var(--cell-bg);z-index:2;font-size:10.5px;color:var(--ink2);font-weight:600;text-align:center}
+#tbl-reco-history thead tr.reco-head-1 th{background:#eef0f6;color:var(--ink);font-weight:700;font-size:11px;text-align:center;border-bottom:1px solid var(--line)}
+#tbl-reco-history th.reco-col-no{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#tbl-reco-history th.reco-col-brand{width:120px;text-align:left}
+#tbl-reco-history th.reco-col-cat{width:110px;text-align:left;font-size:10.5px;color:var(--ink2)}
+#tbl-reco-history th.reco-col-prompt{width:320px;text-align:left;color:var(--ink)}
+#tbl-reco-history td.reco-col-no{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+#tbl-reco-history td.reco-col-brand{font-weight:600}
+#tbl-reco-history td.reco-col-cat{font-size:10.5px;color:var(--ink2)}
+#tbl-reco-history td.reco-col-prompt{font-size:12px;line-height:1.45}
+#tbl-reco-history td.reco-col-prompt a{color:var(--blue);text-decoration:none}
+#tbl-reco-history td.reco-col-prompt a:hover{text-decoration:underline}
+.reco-cell{display:flex;align-items:center;justify-content:center;gap:4px}
+.reco-cell .reco-mark{width:20px;height:20px;font-size:11px}
+.reco-cell .reco-arrow{color:var(--ink3);font-size:11px}
+.reco-cell.changed{background:#fff9c4}
+#tbl-reco-history td.reco-cell-td{text-align:center;padding:4px 6px}
+#tbl-reco-history td.reco-cell-td.changed{background:#fff9c4}
+.reco-llm-col{width:82px}
 .nav-btn-archived{background:transparent !important;color:var(--ink3) !important;opacity:.55;font-style:italic}
 .nav-btn-archived .nav-num{opacity:.6}
 .nav-btn-archived:hover{opacity:.85;background:#f5f5f5 !important}
@@ -677,6 +709,7 @@ details[open]>summary{border-bottom:1px solid var(--line-soft);background:var(--
       <button class="nav-btn nav-btn-diff" data-section="diff"><span class="nav-num">★</span>前月との差分（最新）</button>
       <button class="nav-btn nav-btn-diff nav-btn-archived" data-section="diff-jul"><span class="nav-num">★</span>前月との差分（7月分）</button>
       <button class="nav-btn nav-btn-diff nav-btn-archived" data-section="diff-jun"><span class="nav-num">★</span>前月との差分（6月分）</button>
+      <button class="nav-btn nav-btn-diff" data-section="reco-history"><span class="nav-num">★</span>推奨状況の変遷</button>
       <button class="nav-btn nav-btn-diff nav-btn-archived" data-section="review-jul"><span class="nav-num">★</span>7月実績所感</button>
       <button class="nav-btn nav-btn-diff nav-btn-archived" data-section="review"><span class="nav-num">★</span>6月実績所感</button>
     </div>
@@ -811,6 +844,75 @@ details[open]>summary{border-bottom:1px solid var(--line-soft);background:var(--
           <button class="diff-cit-tab" data-target-jun="idea-llmo">IDEA LLMO <span class="cnt" id="diff-cit-cnt-idea-llmo-jun">11</span></button>
         </div>
         <div class="table-wrap"><table id="tbl-diff-cit-jun"></table></div>
+      </div>
+    </section>
+
+    <!-- ★ 推奨状況の変遷 -->
+    <section id="sec-reco-history" class="section">
+      <div class="sec-hero diff-hero">
+        <div class="crumb">★ 更新サマリ｜<b>推奨状況の変遷</b></div>
+        <h2>推奨状況の変遷（月次スナップショット比較）<span class="sub-h">— 各プロンプト × LLM × ブランド のマーク推移</span></h2>
+        <p class="lead">Ahrefs Brand Radar V2 の月次スナップショットを重ね、プロンプト×LLM単位で「▲（言及なし）／⚫︎（言及あり）／🌸（強い推奨）」の変化を可視化。ブランド／LLMでフィルタし、変化があった行のみに絞り込むこともできます。<b>2026-06 のスナップショットは未取得のため、7月→8月の2期比較を表示</b>（今後の月で自動的に列が追加されます）。</p>
+      </div>
+      <div class="card">
+        <h3>マーク定義</h3>
+        <div class="reco-legend">
+          <span class="li"><span class="reco-mark r0">▲</span>言及なし</span>
+          <span class="li"><span class="reco-mark r1">⚫︎</span>言及あり</span>
+          <span class="li"><span class="reco-mark r2">🌸</span>強い推奨・お墨付き</span>
+          <span class="li"><span class="reco-chip up">＋</span>言及が強くなった</span>
+          <span class="li"><span class="reco-chip down">−</span>言及が弱くなった</span>
+          <span class="li"><span class="reco-chip flat">＝</span>変化なし</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>絞り込み</h3>
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px">
+          <div>
+            <label class="small" style="color:var(--ink2)">ブランド:</label>
+            <select id="reco-brand" class="search" style="min-width:140px">
+              <option value="ALL">全ブランド</option>
+              <option value="IDEATECH">IDEATECH</option>
+              <option value="リサピー">リサピー</option>
+              <option value="PRIZMA">PRIZMA</option>
+              <option value="ネオマーケティング">ネオマーケティング</option>
+              <option value="マクロミル">マクロミル</option>
+              <option value="PRTIMES">PRTIMES</option>
+            </select>
+          </div>
+          <div>
+            <label class="small" style="color:var(--ink2)">プロンプト種別:</label>
+            <select id="reco-kind" class="search" style="min-width:120px">
+              <option value="unnamed">非指名 (40)</option>
+              <option value="named">指名 (10)</option>
+            </select>
+          </div>
+          <div>
+            <label class="small" style="color:var(--ink2)">LLM:</label>
+            <select id="reco-llm" class="search" style="min-width:100px">
+              <option value="ALL">全LLM</option>
+              <option value="chatgpt">ChatGPT</option>
+              <option value="gemini">Gemini</option>
+              <option value="copilot">Copilot</option>
+              <option value="perplexity">Perplexity</option>
+            </select>
+          </div>
+          <div>
+            <label class="small" style="color:var(--ink2)">表示:</label>
+            <select id="reco-filter" class="search" style="min-width:140px">
+              <option value="ALL">全プロンプト</option>
+              <option value="CHANGED">変化があった行のみ</option>
+              <option value="UP">言及が強くなった行のみ</option>
+              <option value="DOWN">言及が弱くなった行のみ</option>
+            </select>
+          </div>
+          <span class="small" id="reco-count" style="color:var(--ink2);margin-left:auto"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3 id="reco-title">推奨状況の変遷</h3>
+        <div class="h3-sub" id="reco-sub">プロンプト × LLM × 月次スナップショットのマーク推移。セル内の左が過去月、右が最新月。</div>
+        <div class="table-wrap" style="max-height:70vh"><table id="tbl-reco-history"></table></div>
       </div>
     </section>
 
@@ -3847,6 +3949,119 @@ function renderDiffJul(){
   });
 }
 try { renderDiffJul(); } catch(e){ console.error('renderDiffJul failed:', e); }
+
+/* ★推奨状況の変遷 — historical snapshots comparison */
+function renderRecoHistory(){
+  try {
+    const H = DATA.ahrefs_v2_history || {};
+    const months = Object.keys(H).sort();
+    if(!months.length) return;
+    const LLMS = ['chatgpt','gemini','copilot','perplexity'];
+    const LLM_LABELS = {chatgpt:'ChatGPT', gemini:'Gemini', copilot:'Copilot', perplexity:'Perplexity'};
+    const BRANDS = ['IDEATECH','リサピー','PRIZMA','ネオマーケティング','マクロミル','PRTIMES'];
+    const brandSel = document.getElementById('reco-brand');
+    const kindSel = document.getElementById('reco-kind');
+    const llmSel = document.getElementById('reco-llm');
+    const filterSel = document.getElementById('reco-filter');
+    const tbl = document.getElementById('tbl-reco-history');
+    const cntEl = document.getElementById('reco-count');
+    if(!tbl) return;
+
+    const markInfo = (r, brand) => {
+      const m = ((r||{}).mentions || {})[brand];
+      const s = ((r||{}).strong_mentions || {})[brand];
+      if(s) return {level:2, sym:'🌸', cls:'r2'};
+      if(m) return {level:1, sym:'⚫︎', cls:'r1'};
+      return {level:0, sym:'▲', cls:'r0'};
+    };
+
+    function render(){
+      const brand = brandSel.value;
+      const kind = kindSel.value; /* 'named' | 'unnamed' */
+      const llmFilter = llmSel.value;
+      const filter = filterSel.value;
+      const promptsByMonth = {};
+      months.forEach(m => {
+        promptsByMonth[m] = (H[m][kind + '_prompts'] || []);
+      });
+      /* Use the LATEST month as canonical row list */
+      const canonical = promptsByMonth[months[months.length-1]] || [];
+      const activeLLMs = llmFilter === 'ALL' ? LLMS : [llmFilter];
+      const activeBrands = brand === 'ALL' ? BRANDS : [brand];
+
+      /* Build header row: brand col + LLM×month columns */
+      let head = `<thead>
+        <tr class="reco-head-1">
+          <th class="reco-col-no" rowspan="2">No.</th>
+          <th class="reco-col-cat" rowspan="2">分類</th>
+          <th class="reco-col-brand" rowspan="2">ブランド</th>
+          <th class="reco-col-prompt" rowspan="2">プロンプト</th>
+          ${activeLLMs.map(l => `<th colspan="${months.length}" class="reco-llm-header">${esc(LLM_LABELS[l])}</th>`).join('')}
+        </tr>
+        <tr>
+          ${activeLLMs.map(l => months.map(m => `<th class="reco-llm-col">${m.slice(2).replace('-','/')}</th>`).join('')).join('')}
+        </tr>
+      </thead>`;
+
+      /* Body */
+      const rows = [];
+      let visible = 0;
+      canonical.forEach(p => {
+        const no = p.no;
+        const promptText = p.prompt || '';
+        const cat = p.category || '';
+        activeBrands.forEach(b => {
+          /* Compute per-LLM per-month marks */
+          const cells = [];
+          let anyChange = false;
+          let netDelta = 0;
+          activeLLMs.forEach(llm => {
+            const monthMarks = months.map(mo => {
+              const promptForMonth = (promptsByMonth[mo] || []).find(x => x.no === no || x.prompt === p.prompt);
+              const r = (promptForMonth || {responses:{}}).responses[llm];
+              return markInfo(r, b);
+            });
+            /* Compare last vs first */
+            for(let i=1; i<monthMarks.length; i++){
+              const delta = monthMarks[i].level - monthMarks[i-1].level;
+              if(delta !== 0){ anyChange = true; netDelta += delta; }
+            }
+            cells.push(monthMarks);
+          });
+          /* Filter logic */
+          if(filter === 'CHANGED' && !anyChange) return;
+          if(filter === 'UP' && netDelta <= 0) return;
+          if(filter === 'DOWN' && netDelta >= 0) return;
+          visible++;
+          /* Render row */
+          const cellsHtml = cells.flat().map((mk, idx) => {
+            /* Determine changed vs previous cell in same LLM row */
+            const inGroupIdx = idx % months.length;
+            let changed = false;
+            if(inGroupIdx > 0){
+              const prev = cells[Math.floor(idx / months.length)][inGroupIdx-1];
+              if(prev.level !== mk.level) changed = true;
+            }
+            return `<td class="reco-cell-td${changed?' changed':''}"><span class="reco-mark ${mk.cls}">${mk.sym}</span></td>`;
+          }).join('');
+          rows.push(`<tr>
+            <td class="reco-col-no">${no}</td>
+            <td class="reco-col-cat">${esc(cat)}</td>
+            <td class="reco-col-brand">${esc(b)}</td>
+            <td class="reco-col-prompt"><a href="#prompt-v2-${no}">${esc(promptText)}</a></td>
+            ${cellsHtml}
+          </tr>`);
+        });
+      });
+      tbl.innerHTML = head + '<tbody>' + (rows.join('') || '<tr><td colspan="99" style="text-align:center;color:var(--ink3);padding:20px">該当行がありません</td></tr>') + '</tbody>';
+      if(cntEl) cntEl.textContent = `表示 ${visible}行`;
+    }
+
+    [brandSel, kindSel, llmSel, filterSel].forEach(el => el && el.addEventListener('change', render));
+    render();
+  } catch(e){ console.error('renderRecoHistory failed:', e); }
+}
+try { renderRecoHistory(); } catch(e){ console.error(e); }
 
 /* =========================================================== */
 /* ⑤ 主要AIツール — 利用者推移＋機能タイムライン            */
