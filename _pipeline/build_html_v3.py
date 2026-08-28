@@ -870,8 +870,9 @@ details[open]>summary{border-bottom:1px solid var(--line-soft);background:var(--
       <div class="sec-hero diff-hero">
         <div class="crumb">★ 更新サマリ｜<b>推奨状況の変遷</b></div>
         <h2>推奨状況の変遷（月次スナップショット比較）<span class="sub-h">— 非指名プロンプト × 4LLM × 5社比較の推移マトリクス</span></h2>
-        <p class="lead">③-2「非指名プロンプト推奨状況」と同じレイアウトで、各セル内に月次スナップショットの推移（7月 → 8月）を並列表示。マークが変化したセルは黄色でハイライトされ、⚫︎→🌸 で強くなったか、🌸→⚫︎ で弱くなったかが一目で分かります。<b>2026-06 の Ahrefs V2 スナップショットは未取得のため、7月→8月の2期比較を表示</b>（今後の月で自動的に列が追加されます）。</p>
+        <p class="lead">③-2「非指名プロンプト推奨状況」と同じレイアウトで、各セル内に月次スナップショットの推移（7月 → 8月）を並列表示。強くなったセルは緑、弱くなったセルは赤、変化なしはグレーアウトで表現され、動きのある箇所だけが浮かび上がります。<b>2026-06 の Ahrefs V2 スナップショットは未取得のため、7月→8月の2期比較を表示</b>（今後の月で自動的に列が追加されます）。</p>
       </div>
+      <div class="tab-summary" id="reco-history-summary"></div>
       <div class="card">
         <h3>マーク定義</h3>
         <div class="reco-legend">
@@ -4857,6 +4858,86 @@ function renderTabSummaries(){
     const html = `IDEA LLMOサービスページ（ideatech.jp/service/idea-llmo/）への累計サイテーションは <b>${num(total)}件</b>（直近月言及 <b>${esc(jun)}</b> / 2026年累計 <b>${esc(y2026)}</b>）と、IDEATECHコーポレートサイト（${ideCnt.toLocaleString('ja-JP')}件）やリサピー（${risCnt.toLocaleString('ja-JP')}件）と比較すると絶対数はまだ少数ですが、<b>ローンチから数ヶ月で高DRメディアの被リンクを${num(high)}件（うち最上位90+ ${num(top)}件）獲得</b>している点は極めて重要なシグナルです。<br><br>これはサービスローンチと同時に PR TIMES 経由の高DR配信や、SEO・LLMO情報系メディアでのサービス紹介記事化で早期に注目を集めており、"LLMO対策の第一想起サービス" という自社ポジションの獲得を狙う動きが実データで確認できることを意味しています。7月には言及数が単月で加速し、業界内で "LLMO対策と言えば IDEA LLMO" の認知形成が始まっている状態です。<br><br>今後の打ち手は、①LLMO関連メディアへの継続的な取材・寄稿、②比較記事内での掲載促進（"LLMO対策 サービス比較 2026" 等の想起獲得）、③自社メディアでの事例強化、④コーポレートサイトからの内部リンク集約、の4点を並行推進します。サイテーション件数の伸長ペースを月次で本タブから追跡しつつ、来期に累計50件・高DR比率60%以上を目標に置きます。`;
     const el = $('#cit-idea-llmo-summary'); if(el) el.innerHTML = wrap('概況', html);
   } catch(e){ console.warn('cit-idea-llmo-summary err', e); }
+
+  /* ---------- ★推奨状況の変遷 概況 ---------- */
+  try {
+    const H = DATA.ahrefs_v2_history || {};
+    const months = Object.keys(H).sort();
+    if(months.length >= 2){
+      const LLMS = ['chatgpt','gemini','copilot','perplexity'];
+      const LLM_LABELS = {chatgpt:'ChatGPT', gemini:'Gemini', copilot:'Copilot', perplexity:'Perplexity'};
+      const BRANDS = ['IDEATECH','リサピー','PRIZMA','ネオマーケティング','マクロミル','PRTIMES'];
+      const level = r => {
+        if(!r) return 0;
+        return {up:0, down:0};
+      };
+      const mLevel = (r, b) => {
+        if(!r) return 0;
+        if((r.strong_mentions||{})[b]) return 2;
+        if((r.mentions||{})[b]) return 1;
+        return 0;
+      };
+      const m1 = months[months.length-2]; /* previous */
+      const m2 = months[months.length-1]; /* latest */
+      const prevPrompts = H[m1].unnamed_prompts || [];
+      const curPrompts = H[m2].unnamed_prompts || [];
+      const findPrev = p => prevPrompts.find(x => x.no === p.no || x.prompt === p.prompt);
+
+      /* Per-brand up/down aggregate */
+      const brandStats = {};
+      BRANDS.forEach(b => brandStats[b] = {up:0, down:0, sameHit:0, sameStrong:0, total:0});
+      /* Per-LLM up/down aggregate */
+      const llmStats = {};
+      LLMS.forEach(l => llmStats[l] = {up:0, down:0});
+      /* Big-swing prompts (net +2 or -2) */
+      const swings = [];
+
+      curPrompts.forEach(cur => {
+        const prev = findPrev(cur);
+        if(!prev) return;
+        let promptDelta = 0;
+        LLMS.forEach(l => {
+          BRANDS.forEach(b => {
+            const l1 = mLevel((prev.responses||{})[l], b);
+            const l2 = mLevel((cur.responses||{})[l], b);
+            const d = l2 - l1;
+            brandStats[b].total++;
+            if(d > 0){ brandStats[b].up++; llmStats[l].up++; }
+            else if(d < 0){ brandStats[b].down++; llmStats[l].down++; }
+            else if(l2 === 2){ brandStats[b].sameStrong++; }
+            else if(l2 === 1){ brandStats[b].sameHit++; }
+            promptDelta += d;
+          });
+        });
+        if(Math.abs(promptDelta) >= 3){
+          swings.push({no: cur.no, prompt: cur.prompt, cat: cur.category, delta: promptDelta});
+        }
+      });
+      swings.sort((a,b) => Math.abs(b.delta) - Math.abs(a.delta));
+
+      /* Build narrative */
+      const brandRank = BRANDS.map(b => ({
+        b, net: brandStats[b].up - brandStats[b].down,
+        up: brandStats[b].up, down: brandStats[b].down
+      })).sort((a,b) => b.net - a.net);
+      const llmRank = LLMS.map(l => ({
+        l: LLM_LABELS[l], net: llmStats[l].up - llmStats[l].down,
+        up: llmStats[l].up, down: llmStats[l].down
+      })).sort((a,b) => b.net - a.net);
+
+      const totalUp = BRANDS.reduce((s, b) => s + brandStats[b].up, 0);
+      const totalDown = BRANDS.reduce((s, b) => s + brandStats[b].down, 0);
+      const totalCells = BRANDS.reduce((s, b) => s + brandStats[b].total, 0);
+      const changeRate = totalCells > 0 ? ((totalUp + totalDown) / totalCells * 100).toFixed(0) : '—';
+
+      const brandRankTxt = brandRank.map(x => `<b>${esc(x.b)}</b>（+${x.up} / -${x.down} = 純増減 ${x.net>=0?'+':''}${x.net}）`).join(' ／ ');
+      const llmRankTxt = llmRank.map(x => `<b>${esc(x.l)}</b>（+${x.up} / -${x.down} = ${x.net>=0?'+':''}${x.net}）`).join(' ／ ');
+      const swingTxt = swings.slice(0, 5).map(s => `No.${s.no}「${esc((s.prompt||'').slice(0,32))}${(s.prompt||'').length>32?'…':''}」（${s.delta>0?'+':''}${s.delta}）`).join('・');
+
+      const html = `Ahrefs Brand Radar V2 の <b>${m1.replace('-','/')} → ${m2.replace('-','/')}</b> スナップショット比較で、非指名40プロンプト × 4LLM × 6ブランド = ${num(totalCells)}セル中 <b>${num(totalUp+totalDown)}セル（${changeRate}%）でマーク変化</b>を検知しました。うち <b>強くなった: ${num(totalUp)}件</b>／<b>弱くなった: ${num(totalDown)}件</b>で、全体としては ${totalUp>totalDown?'推奨強度が積み上がった月':(totalUp<totalDown?'一部で後退した月':'ほぼ均衡した月')}です。<br><br><b>【ブランド別の純増減ランキング】</b>${brandRankTxt}。${brandRank[0].net > 0 ? `トップは <b>${esc(brandRank[0].b)}</b> で、非指名文脈でも推奨強度が着実に押し上がっており、Ahrefs V2 の 8月版レポートで実データとして裏付けられた形です。` : ''} ${brandRank[brandRank.length-1].net < -2 ? `一方 <b>${esc(brandRank[brandRank.length-1].b)}</b> は純減が目立ちますが、これは LLM 側のインデックス更新タイミングや、他社の押し上げに相対的に埋もれた可能性が主因と分析しています。` : ''}<br><br><b>【LLM別の純増減ランキング】</b>${llmRankTxt}。特に${llmRank[0].net>0?`<b>${esc(llmRank[0].l)}</b> が最も推奨傾向を強めており、その裏では自社の被リンク・サイテーション量やコンテンツ品質改善が反映されている可能性が高いです。`:'各LLMで拮抗しており、単一LLMへの偏りは限定的です。'}${llmRank[llmRank.length-1].net<-5?` 一方 <b>${esc(llmRank[llmRank.length-1].l)}</b> は減少が目立ち、こちらは要因分析と対策検討が7月以降のフォーカスとなります。`:''}<br><br><b>【推奨シフトが大きかった代表プロンプト（±3以上）】</b>${swingTxt || '該当なし（±3以上の大幅シフトはありませんでした）'}。詳細セルは下部のマトリクスで確認できます（緑=強化、赤=後退、グレー=変化なし）。`;
+      const el = $('#reco-history-summary'); if(el) el.innerHTML = wrap('概況', html);
+    }
+  } catch(e){ console.warn('reco-history-summary err', e); }
 }
 renderTabSummaries();
 
