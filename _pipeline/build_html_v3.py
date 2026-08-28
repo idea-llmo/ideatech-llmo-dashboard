@@ -279,11 +279,11 @@ input[type="text"].search:focus,select.search:focus{outline:none;border-color:va
 .reco-mini.r2{background:#fff8d6;box-shadow:inset 0 0 0 2px #f9a825;color:inherit}
 .reco-arrow{color:var(--ink3);font-size:10px;padding:0 2px}
 .reco-cell-preview{display:inline-flex;align-items:center;gap:2px;background:#fff9c4;padding:2px 4px;border-radius:4px}
-/* Reuse .matrix-wrap for the reco matrix; override cell content to fit 2 mini marks */
-#tbl-reco-matrix{border-collapse:separate;border-spacing:0;font-size:11.5px;min-width:1800px;table-layout:fixed}
-#tbl-reco-matrix th,#tbl-reco-matrix td{padding:6px 4px;border:0;border-bottom:1px solid var(--line-soft);background:#fff}
-#tbl-reco-matrix thead th{position:sticky;top:0;background:var(--cell-bg);z-index:3;font-size:10.5px;color:var(--ink2);font-weight:600;border-bottom:1px solid var(--line);text-align:center}
-#tbl-reco-matrix thead tr.h-group th{background:#eef0f6;color:var(--ink);font-weight:700;font-size:11px;text-align:center;letter-spacing:.02em;border-bottom:1px solid var(--line)}
+/* Reuse .matrix-wrap for the reco matrix; wider cells + clear LLM dividers + up/down coloring */
+#tbl-reco-matrix{border-collapse:separate;border-spacing:0;font-size:11.5px;min-width:3000px;table-layout:fixed}
+#tbl-reco-matrix th,#tbl-reco-matrix td{padding:6px 4px;border:0;border-bottom:1px solid var(--line-soft);border-right:1px solid var(--line-soft);background:#fff}
+#tbl-reco-matrix thead th{position:sticky;top:0;background:var(--cell-bg);z-index:3;font-size:11px;color:var(--ink);font-weight:600;border-bottom:1px solid var(--line);text-align:center}
+#tbl-reco-matrix thead tr.h-group th{background:#eef0f6;color:var(--ink);font-weight:700;font-size:12px;text-align:center;letter-spacing:.02em;border-bottom:1px solid var(--line);padding:8px 4px}
 #tbl-reco-matrix thead tr.h-group th.idea-grp{background:var(--blue-soft);color:var(--blue)}
 #tbl-reco-matrix thead tr.h-group th.c0-grp{background:#fdebec;color:#b3261e}
 #tbl-reco-matrix thead tr.h-group th.c1-grp{background:#fff3e0;color:#b86a00}
@@ -293,21 +293,33 @@ input[type="text"].search:focus,select.search:focus{outline:none;border-color:va
 #tbl-reco-matrix thead th.col-no{z-index:4;background:var(--cell-bg)}
 #tbl-reco-matrix th.col-cat,#tbl-reco-matrix td.col-cat{position:sticky;left:36px;z-index:2;background:#fff;width:110px;min-width:110px;max-width:110px;font-size:10.5px;color:var(--ink2);border-right:1px solid var(--line-soft);box-sizing:border-box}
 #tbl-reco-matrix thead th.col-cat{z-index:4;background:var(--cell-bg)}
-#tbl-reco-matrix th.col-prompt,#tbl-reco-matrix td.col-prompt{position:sticky;left:146px;z-index:2;background:#fff;width:280px;min-width:280px;max-width:280px;font-size:12px;color:var(--ink);border-right:2px solid var(--line);box-sizing:border-box}
+#tbl-reco-matrix th.col-prompt,#tbl-reco-matrix td.col-prompt{position:sticky;left:146px;z-index:2;background:#fff;width:280px;min-width:280px;max-width:280px;font-size:12px;color:var(--ink);border-right:3px solid var(--line);box-sizing:border-box}
 #tbl-reco-matrix thead th.col-prompt{z-index:4;background:var(--cell-bg)}
 #tbl-reco-matrix td.col-prompt .p-text{display:block;line-height:1.45;max-height:3em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #tbl-reco-matrix td.col-cat .p-text{display:block;line-height:1.35;max-height:2.7em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #tbl-reco-matrix a.prompt-link{color:inherit;text-decoration:none;display:block}
 #tbl-reco-matrix a.prompt-link:hover{color:var(--blue);text-decoration:underline}
 #tbl-reco-matrix a.prompt-link::after{content:' ▶';font-size:9px;color:var(--blue);opacity:.55;margin-left:4px}
-#tbl-reco-matrix tbody td{height:52px;vertical-align:middle}
+#tbl-reco-matrix tbody td{height:60px;vertical-align:middle}
 #tbl-reco-matrix tbody tr.cat-block-start td{border-top:2px solid #b9c0d4}
-#tbl-reco-matrix td.reco-cell-td{text-align:center;font-size:14px;line-height:1;width:88px;min-width:88px;max-width:88px;box-sizing:border-box;padding:3px 4px}
-#tbl-reco-matrix td.reco-cell-td.col-divider{border-left:2px solid var(--line)}
-#tbl-reco-matrix td.reco-cell-td.changed{background:#fff9c4}
-.reco-cell-inner{display:inline-flex;align-items:center;justify-content:center;gap:2px}
-.reco-cell-inner .reco-mini{width:26px;height:26px;font-size:12px}
-#tbl-reco-matrix thead tr.h-month th{background:var(--cell-bg);color:var(--ink2);font-size:10px;font-weight:600;text-align:center;border-bottom:1px solid var(--line-soft)}
+/* Reco cell: wider (140px) with clear border between every LLM, and heavier divider between brand groups */
+#tbl-reco-matrix td.reco-cell-td{text-align:center;font-size:14px;line-height:1;width:140px;min-width:140px;max-width:140px;box-sizing:border-box;padding:6px 8px;border-right:1px solid var(--line-soft)}
+#tbl-reco-matrix th.reco-cell-td{width:140px;min-width:140px;max-width:140px}
+#tbl-reco-matrix td.reco-cell-td.col-divider,#tbl-reco-matrix th.reco-cell-td.col-divider{border-left:3px solid var(--line)}
+/* NO change → muted gray; UP → light green; DOWN → light red */
+#tbl-reco-matrix td.reco-cell-td.unchanged{background:#fafafa}
+#tbl-reco-matrix td.reco-cell-td.unchanged .reco-mini{opacity:.42;filter:grayscale(1)}
+#tbl-reco-matrix td.reco-cell-td.up{background:#e8f5e9}
+#tbl-reco-matrix td.reco-cell-td.down{background:#ffebee}
+.reco-cell-inner{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.reco-cell-inner .reco-mini{width:34px;height:34px;font-size:16px}
+.reco-cell-inner .reco-arrow{color:var(--ink2);font-size:15px;font-weight:700;padding:0 2px}
+#tbl-reco-matrix td.reco-cell-td.up .reco-arrow{color:#2e7d32}
+#tbl-reco-matrix td.reco-cell-td.down .reco-arrow{color:#c62828}
+/* Month sub-header — clear "7月 → 8月" once per column */
+#tbl-reco-matrix thead tr.h-month th{background:#fafbff;color:var(--ink2);font-size:10.5px;font-weight:600;text-align:center;border-bottom:1px solid var(--line-soft);padding:4px}
+#tbl-reco-matrix thead tr.h-month .month-label{display:inline-flex;align-items:center;gap:8px}
+#tbl-reco-matrix thead tr.h-month .month-label span{display:inline-block;min-width:32px}
 .nav-btn-archived{background:transparent !important;color:var(--ink3) !important;opacity:.55;font-style:italic}
 .nav-btn-archived .nav-num{opacity:.6}
 .nav-btn-archived:hover{opacity:.85;background:#f5f5f5 !important}
@@ -866,7 +878,11 @@ details[open]>summary{border-bottom:1px solid var(--line-soft);background:var(--
           <span class="li"><span class="reco-mini r0">▲</span>言及なし</span>
           <span class="li"><span class="reco-mini r1">⚫︎</span>言及あり</span>
           <span class="li"><span class="reco-mini r2">🌸</span>強い推奨・お墨付き</span>
-          <span class="li"><span class="reco-cell-preview"><span class="reco-mini r1">⚫︎</span><span class="reco-arrow">→</span><span class="reco-mini r2">🌸</span></span>変化あり (黄色ハイライト)</span>
+        </div>
+        <div class="reco-legend" style="margin-top:6px">
+          <span class="li"><span style="display:inline-block;width:26px;height:20px;background:#fafafa;border:1px solid var(--line-soft);border-radius:3px"></span>変化なし（グレーアウト）</span>
+          <span class="li"><span style="display:inline-block;width:26px;height:20px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:3px"></span>強くなった（UP）</span>
+          <span class="li"><span style="display:inline-block;width:26px;height:20px;background:#ffebee;border:1px solid #ef9a9a;border-radius:3px"></span>弱くなった（DOWN）</span>
         </div>
         <div class="toolbar" style="margin-top:10px;flex-wrap:wrap;gap:8px">
           <div>
@@ -3980,7 +3996,10 @@ function renderRecoHistory(){
         return (ca-cb) || ((parseInt(a.no,10)||0)-(parseInt(b.no,10)||0));
       });
 
-      /* Header: 3 rows (brand group / LLM / month) */
+      /* Header: 3 rows (brand group / LLM / month range) */
+      const monthLabel = months.map(m => {
+        const parts = m.split('-'); return `<span>${parts[1]}月</span>`;
+      }).join('<span class="reco-arrow">→</span>');
       let html = '<thead>';
       html += '<tr class="h-group"><th class="col-no"></th><th class="col-cat"></th><th class="col-prompt"></th>' +
         GROUPS.map(g => `<th class="${g.cls} col-divider" colspan="${LLMS.length}">${esc(g.label)} 言及</th>`).join('') +
@@ -3992,7 +4011,7 @@ function renderRecoHistory(){
         GROUPS.map(g => LLMS.map((l,i) => `<th class="reco-cell-td${i===0?' col-divider':''}">${esc(LLM_LABELS[l])}</th>`).join('')).join('') +
         '</tr>';
       html += '<tr class="h-month">' +
-        GROUPS.map(g => LLMS.map((l,i) => `<th class="reco-cell-td${i===0?' col-divider':''}" style="padding:2px 4px">${months.map(m => m.slice(2).replace('-','/')).join(' → ')}</th>`).join('')).join('') +
+        GROUPS.map(g => LLMS.map((l,i) => `<th class="reco-cell-td${i===0?' col-divider':''}"><span class="month-label">${monthLabel}</span></th>`).join('')).join('') +
         '</tr>';
       html += '</thead><tbody>';
 
@@ -4006,10 +4025,15 @@ function renderRecoHistory(){
             const r = (pm && pm.responses) ? pm.responses[l] : null;
             return groupMark(r, g.brands);
           });
-          const changed = marks.some((mk, i) => i>0 && mk.level !== marks[i-1].level);
-          return {marks, changed};
+          /* Compute net direction: sum of (mark[i].level - mark[i-1].level) */
+          let netDelta = 0, changed = false;
+          for(let i=1; i<marks.length; i++){
+            const d = marks[i].level - marks[i-1].level;
+            if(d !== 0){ changed = true; netDelta += d; }
+          }
+          const trend = !changed ? 'unchanged' : (netDelta > 0 ? 'up' : (netDelta < 0 ? 'down' : 'unchanged'));
+          return {marks, changed, trend};
         }));
-        /* Filter: CHANGED rows only */
         if(filter === 'CHANGED'){
           const anyChanged = cellData.some(row => row.some(cell => cell.changed));
           if(!anyChanged) return;
@@ -4019,7 +4043,8 @@ function renderRecoHistory(){
         const trCls = isCatStart ? ' class="cat-block-start"' : '';
         const cellsHtml = cellData.map((row, gi) => row.map((cell, li) => {
           const inner = cell.marks.map(mk => `<span class="reco-mini ${mk.cls}">${mk.sym}</span>`).join('<span class="reco-arrow">→</span>');
-          return `<td class="reco-cell-td${cell.changed?' changed':''}${li===0?' col-divider':''}"><span class="reco-cell-inner">${inner}</span></td>`;
+          const cls = cell.trend;
+          return `<td class="reco-cell-td ${cls}${li===0?' col-divider':''}"><span class="reco-cell-inner">${inner}</span></td>`;
         }).join('')).join('');
         html += `<tr${trCls}>
           <td class="col-no">${p.no}</td>
