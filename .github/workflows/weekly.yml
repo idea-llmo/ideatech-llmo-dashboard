@@ -25,7 +25,7 @@ jobs:
       CHATWORK_ROOM_ID:  ${{ secrets.CHATWORK_ROOM_ID }}
       ANTHROPIC_API_KEY: ${{ secrets.IDEATECH_LLMDASHBOARD }}
       BR_DATA_SOURCES: chatgpt           # extend when ahrefs add-ons are contracted
-      DASHBOARD_URL: https://hibiki-nabetani-ideatech.github.io/ideatech-llmo-dashboard/
+      DASHBOARD_URL: https://idea-llmo.github.io/ideatech-llmo-dashboard/
 
     steps:
       - name: Checkout repo
