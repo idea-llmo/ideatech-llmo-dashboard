@@ -27,7 +27,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(ROOT, 'data_v3.json')
-DEFAULT_URL = 'https://hibiki-nabetani-ideatech.github.io/ideatech-llmo-dashboard/#diff'
+DEFAULT_URL = 'https://idea-llmo.github.io/ideatech-llmo-dashboard/#diff'
 
 
 def fmt_num(n) -> str:
